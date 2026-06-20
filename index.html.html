@@ -1,0 +1,1729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flaneur Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --navy:#1F2A44;
+  --navy-light:#2a3754;
+  --white:#ffffff;
+  --bg:#F7F8FA;
+  --border:#E5E7EB;
+  --text:#111827;
+  --text-2:#6B7280;
+  --text-3:#9CA3AF;
+  --green:#10B981;
+  --green-bg:#D1FAE5;
+  --red:#EF4444;
+  --red-bg:#FEE2E2;
+  --orange:#F59E0B;
+  --orange-bg:#FEF3C7;
+  --blue:#3B82F6;
+  --blue-bg:#DBEAFE;
+  --purple:#8B5CF6;
+  --purple-bg:#EDE9FE;
+  --sidebar-w:210px;
+  --font:'Inter',sans-serif;
+}
+body{font-family:var(--font);font-size:13px;color:var(--text);background:var(--bg);line-height:1.5}
+/* ---- LOGIN ---- */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:#F0F2F5;padding:20px}
+.login-card{background:white;border-radius:12px;padding:40px;width:100%;max-width:380px;box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.login-logo{text-align:center;margin-bottom:28px}
+.login-logo .brand-name{font-size:28px;font-weight:300;color:var(--navy);letter-spacing:0.08em;font-style:italic}
+.login-logo .admin-badge{display:inline-block;background:var(--navy);color:white;font-size:10px;font-weight:600;letter-spacing:0.1em;padding:2px 8px;border-radius:4px;margin-top:6px;text-transform:uppercase}
+.login-card h2{font-size:16px;font-weight:600;margin-bottom:4px}
+.login-card p{color:var(--text-2);font-size:12px;margin-bottom:24px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:500;margin-bottom:6px;color:var(--text)}
+.form-input{width:100%;padding:9px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:13px;outline:none;transition:border .15s}
+.form-input:focus{border-color:var(--navy)}
+.pw-wrap{position:relative}
+.pw-wrap input{padding-right:36px}
+.pw-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--text-2);font-size:12px}
+.form-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.checkbox-label{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-2);cursor:pointer}
+.btn-primary{width:100%;padding:10px;background:var(--navy);color:white;border:none;border-radius:6px;font-family:var(--font);font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-primary:hover{background:var(--navy-light)}
+.login-error{background:var(--red-bg);color:var(--red);padding:8px 12px;border-radius:6px;font-size:12px;margin-bottom:16px;display:none}
+/* ---- APP SHELL ---- */
+#app{display:none;height:100vh;overflow:hidden;flex-direction:row}
+/* ---- SIDEBAR ---- */
+.sidebar{width:var(--sidebar-w);background:var(--navy);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden}
+.sidebar-header{padding:18px 16px 14px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sidebar-brand{color:white;font-size:22px;font-weight:300;letter-spacing:0.08em;font-style:italic}
+.sidebar-sub{color:rgba(255,255,255,.4);font-size:10px;font-weight:600;letter-spacing:0.12em;text-transform:uppercase;margin-top:2px}
+.sidebar-nav{flex:1;padding:10px 0;overflow-y:auto}
+.nav-section{padding:12px 16px 4px}
+.nav-section-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:0.1em;text-transform:uppercase}
+.nav-item{display:flex;align-items:center;gap:10px;padding:8px 16px;color:rgba(255,255,255,.65);cursor:pointer;transition:all .15s;border-radius:0;text-decoration:none;font-size:12.5px;font-weight:400}
+.nav-item:hover{background:rgba(255,255,255,.07);color:white}
+.nav-item.active{background:rgba(255,255,255,.12);color:white;font-weight:500}
+.nav-icon{width:16px;height:16px;opacity:.7;flex-shrink:0}
+.nav-item.active .nav-icon{opacity:1}
+.nav-badge{background:var(--red);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto}
+.sidebar-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.08)}
+.user-pill{display:flex;align-items:center;gap:10px}
+.user-avatar{width:28px;height:28px;background:rgba(255,255,255,.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:12px;font-weight:500;color:white;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:10px;color:rgba(255,255,255,.4)}
+/* ---- MAIN ---- */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{background:white;border-bottom:1px solid var(--border);padding:0 20px;height:48px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:14px;font-weight:600}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.topbar-btn{background:none;border:1px solid var(--border);padding:5px 12px;border-radius:5px;font-family:var(--font);font-size:12px;cursor:pointer;color:var(--text);transition:all .15s}
+.topbar-btn:hover{background:var(--bg)}
+.content{flex:1;overflow-y:auto;padding:20px}
+/* ---- PAGES ---- */
+.page{display:none}
+.page.active{display:block}
+/* ---- GRID ---- */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+/* ---- CARD ---- */
+.card{background:white;border:1px solid var(--border);border-radius:8px;padding:16px}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:12px;font-weight:600;color:var(--text);text-transform:uppercase;letter-spacing:.05em}
+.card-action{font-size:11px;color:var(--blue);cursor:pointer;background:none;border:none;font-family:var(--font)}
+/* ---- KPI ---- */
+.kpi{background:white;border:1px solid var(--border);border-radius:8px;padding:14px 16px}
+.kpi-label{font-size:11px;color:var(--text-2);font-weight:500;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.kpi-value{font-size:22px;font-weight:700;color:var(--text);line-height:1}
+.kpi-meta{display:flex;align-items:center;gap:6px;margin-top:6px}
+.badge{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;padding:2px 7px;border-radius:4px}
+.badge-green{background:var(--green-bg);color:var(--green)}
+.badge-red{background:var(--red-bg);color:var(--red)}
+.badge-orange{background:var(--orange-bg);color:var(--orange)}
+.badge-blue{background:var(--blue-bg);color:var(--blue)}
+.badge-purple{background:var(--purple-bg);color:var(--purple)}
+.badge-gray{background:#F3F4F6;color:var(--text-2)}
+.kpi-sub{font-size:11px;color:var(--text-3)}
+/* ---- TABLE ---- */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{font-size:11px;font-weight:600;color:var(--text-2);text-transform:uppercase;letter-spacing:.05em;padding:8px 10px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid #F3F4F6;font-size:12.5px;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFAFA}
+/* ---- STATUS PILL ---- */
+.status{display:inline-block;padding:2px 8px;border-radius:4px;font-size:11px;font-weight:600}
+.status-new{background:#DBEAFE;color:#1D4ED8}
+.status-ship{background:#FEF3C7;color:#92400E}
+.status-shipping{background:#E0E7FF;color:#4338CA}
+.status-done{background:#D1FAE5;color:#065F46}
+.status-open{background:#FEF3C7;color:#92400E}
+.status-waiting{background:#E0E7FF;color:#4338CA}
+.status-resolved{background:#D1FAE5;color:#065F46}
+.status-instock{background:#D1FAE5;color:#065F46}
+.status-low{background:#FEF3C7;color:#92400E}
+.status-out{background:#FEE2E2;color:#B91C1C}
+/* ---- SEARCH & FILTERS ---- */
+.toolbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.search-box{display:flex;align-items:center;gap:6px;background:white;border:1px solid var(--border);border-radius:6px;padding:6px 10px;flex:1;min-width:160px}
+.search-box input{border:none;outline:none;font-family:var(--font);font-size:12.5px;width:100%;background:transparent}
+.search-icon{color:var(--text-3);flex-shrink:0}
+.filter-select{border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:var(--font);font-size:12.5px;background:white;outline:none;cursor:pointer;color:var(--text)}
+.btn{padding:6px 14px;border-radius:6px;font-family:var(--font);font-size:12.5px;font-weight:500;cursor:pointer;border:none;transition:all .15s}
+.btn-navy{background:var(--navy);color:white}
+.btn-navy:hover{background:var(--navy-light)}
+.btn-outline{background:white;color:var(--text);border:1px solid var(--border)}
+.btn-outline:hover{background:var(--bg)}
+.btn-sm{padding:4px 10px;font-size:11.5px}
+.btn-danger{background:var(--red-bg);color:var(--red);border:none}
+.btn-danger:hover{background:#FCA5A5;color:white}
+/* ---- TABS ---- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:16px}
+.tab{padding:8px 14px;font-size:12.5px;font-weight:500;color:var(--text-2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;transition:all .15s}
+.tab.active{color:var(--navy);border-bottom-color:var(--navy);font-weight:600}
+.tab:hover:not(.active){color:var(--text)}
+/* ---- PRODUCT IMAGE ---- */
+.prod-img{width:36px;height:36px;border-radius:6px;object-fit:cover;background:var(--bg);border:1px solid var(--border)}
+.prod-img-placeholder{width:36px;height:36px;border-radius:6px;background:var(--bg);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:16px;color:var(--text-3)}
+/* ---- MODAL ---- */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:1000;align-items:center;justify-content:center;padding:20px}
+.modal-bg.open{display:flex}
+.modal{background:white;border-radius:10px;padding:24px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.15)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.modal-title{font-size:15px;font-weight:700}
+.modal-close{background:none;border:none;font-size:18px;cursor:pointer;color:var(--text-2);line-height:1}
+.modal-footer{display:flex;justify-content:flex-end;gap:8px;margin-top:20px;padding-top:16px;border-top:1px solid var(--border)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-full{grid-column:1/-1}
+.form-group-m{margin-bottom:14px}
+.form-group-m label{display:block;font-size:12px;font-weight:500;margin-bottom:5px}
+.form-group-m input,.form-group-m select,.form-group-m textarea{width:100%;padding:7px 10px;border:1px solid var(--border);border-radius:5px;font-family:var(--font);font-size:12.5px;outline:none}
+.form-group-m input:focus,.form-group-m select:focus,.form-group-m textarea:focus{border-color:var(--navy)}
+.form-group-m textarea{resize:vertical;min-height:60px}
+/* ---- INSIGHTS ---- */
+.insight-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+.insight-item:last-child{border-bottom:none}
+.insight-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.insight-text{font-size:12.5px;color:var(--text)}
+.insight-meta{font-size:11px;color:var(--text-3);margin-top:2px}
+/* ---- MESSAGES ---- */
+.messages-layout{display:grid;grid-template-columns:280px 1fr;gap:0;background:white;border:1px solid var(--border);border-radius:8px;overflow:hidden;height:calc(100vh - 130px)}
+.msg-list{border-right:1px solid var(--border);overflow-y:auto}
+.msg-list-header{padding:12px;border-bottom:1px solid var(--border);background:var(--bg)}
+.msg-list-search{display:flex;align-items:center;gap:6px;background:white;border:1px solid var(--border);border-radius:5px;padding:6px 8px}
+.msg-list-search input{border:none;outline:none;font-family:var(--font);font-size:12px;flex:1;background:transparent}
+.msg-item{padding:12px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .1s}
+.msg-item:hover{background:var(--bg)}
+.msg-item.active{background:#EFF6FF}
+.msg-item-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:3px}
+.msg-item-name{font-size:12.5px;font-weight:600}
+.msg-item-time{font-size:10.5px;color:var(--text-3)}
+.msg-item-preview{font-size:12px;color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
+.msg-unread{background:var(--navy);color:white;font-size:10px;font-weight:700;padding:1px 6px;border-radius:10px;margin-left:auto}
+.msg-window{display:flex;flex-direction:column;overflow:hidden}
+.msg-topbar{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0;background:white}
+.msg-topbar-info{display:flex;align-items:center;gap:10px}
+.msg-avatar{width:32px;height:32px;border-radius:50%;background:var(--navy);color:white;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.msg-customer-name{font-size:13px;font-weight:600}
+.msg-customer-sub{font-size:11px;color:var(--text-2)}
+.msg-chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.msg-bubble{max-width:70%;padding:9px 13px;border-radius:10px;font-size:12.5px;line-height:1.5}
+.msg-bubble.customer{background:white;border:1px solid var(--border);align-self:flex-start}
+.msg-bubble.staff{background:var(--navy);color:white;align-self:flex-end}
+.msg-bubble.note{background:var(--orange-bg);border:1px solid var(--orange);align-self:flex-start;font-style:italic}
+.msg-bubble-meta{font-size:10px;color:var(--text-3);margin-top:2px}
+.msg-bubble.staff .msg-bubble-meta{color:rgba(255,255,255,.5)}
+.msg-input-area{padding:12px;border-top:1px solid var(--border);background:white;flex-shrink:0}
+.msg-input-row{display:flex;gap:8px;margin-bottom:8px}
+.msg-input{flex:1;padding:8px 12px;border:1px solid var(--border);border-radius:6px;font-family:var(--font);font-size:12.5px;outline:none;resize:none}
+.msg-input:focus{border-color:var(--navy)}
+.msg-quick-replies{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.qr-btn{padding:4px 10px;background:var(--bg);border:1px solid var(--border);border-radius:12px;font-size:11px;cursor:pointer;transition:all .15s;font-family:var(--font)}
+.qr-btn:hover{background:var(--navy);color:white;border-color:var(--navy)}
+.msg-profile{padding:16px;border-left:1px solid var(--border);width:220px;flex-shrink:0;overflow-y:auto;display:none}
+/* ---- ANALYTICS ---- */
+.analytics-tabs{display:flex;gap:2px;border-bottom:1px solid var(--border);margin-bottom:20px}
+.chart-container{position:relative;height:200px}
+.ai-badge{display:inline-flex;align-items:center;gap:5px;background:var(--purple-bg);color:var(--purple);font-size:10px;font-weight:700;padding:3px 9px;border-radius:4px;letter-spacing:.05em;text-transform:uppercase}
+/* ---- SETTINGS ---- */
+.settings-section{margin-bottom:24px}
+.settings-title{font-size:13px;font-weight:700;margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border)}
+.settings-row:last-child{border-bottom:none}
+.settings-label{font-size:13px;font-weight:500}
+.settings-desc{font-size:12px;color:var(--text-2);margin-top:2px}
+.toggle{width:36px;height:20px;background:var(--border);border-radius:10px;cursor:pointer;position:relative;transition:background .2s;border:none;flex-shrink:0}
+.toggle.on{background:var(--navy)}
+.toggle::after{content:'';position:absolute;width:14px;height:14px;background:white;border-radius:50%;top:3px;left:3px;transition:left .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on::after{left:19px}
+/* ---- IMAGE UPLOAD ---- */
+.img-upload-area{border:2px dashed var(--border);border-radius:8px;padding:20px;text-align:center;cursor:pointer;transition:all .15s;background:var(--bg)}
+.img-upload-area:hover{border-color:var(--navy);background:#EFF3FF}
+.img-upload-area input{display:none}
+.img-preview{width:80px;height:80px;object-fit:cover;border-radius:6px;margin-bottom:8px;display:block;margin:0 auto 8px}
+/* ---- RISK BADGE ---- */
+.risk-low{color:var(--green);font-weight:600}
+.risk-medium{color:var(--orange);font-weight:600}
+.risk-high{color:var(--red);font-weight:600}
+/* ---- PAGINATION ---- */
+.pagination{display:flex;align-items:center;justify-content:between;gap:6px;margin-top:14px;justify-content:center}
+.page-btn{padding:4px 10px;border:1px solid var(--border);border-radius:4px;font-size:12px;cursor:pointer;background:white;font-family:var(--font)}
+.page-btn.active{background:var(--navy);color:white;border-color:var(--navy)}
+.page-btn:hover:not(.active){background:var(--bg)}
+/* --- DARK MODE --- */
+body.dark{--bg:#0F1117;--text:#F9FAFB;--text-2:#9CA3AF;--text-3:#6B7280;--border:#1F2937;--white:#111827}
+body.dark .card,body.dark .kpi,body.dark .topbar,body.dark .login-card,body.dark .msg-list,body.dark .modal,body.dark .msg-topbar,body.dark .msg-input-area,body.dark table th,body.dark .msg-list-header{background:#111827;color:var(--text)}
+body.dark .search-box,body.dark .filter-select,body.dark .form-input,body.dark .form-group-m input,body.dark .form-group-m select,body.dark .form-group-m textarea,body.dark .msg-input,body.dark .msg-list-search{background:#1F2937;color:var(--text);border-color:var(--border)}
+body.dark tr:hover td{background:#1a2030}
+body.dark .msg-item:hover{background:#1a2030}
+body.dark .msg-item.active{background:#1a3050}
+body.dark .msg-chat,body.dark #app,body.dark .content{background:#0F1117}
+body.dark .msg-bubble.customer{background:#1F2937;border-color:#374151}
+body.dark .qr-btn{background:#1F2937;border-color:#374151;color:var(--text)}
+body.dark .img-upload-area{background:#1F2937;border-color:#374151}
+body.dark td{border-bottom-color:#1a2030}
+body.dark .tab:not(.active){color:var(--text-2)}
+body.dark .tab.active{color:#93C5FD}
+body.dark .tabs{border-color:var(--border)}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="brand-name">flaneur</div>
+      <div class="admin-badge">Admin Portal</div>
+    </div>
+    <h2>Sign in to your account</h2>
+    <p>Staff access only. Contact your administrator for help.</p>
+    <div class="login-error" id="login-error">Invalid email or password. Please try again.</div>
+    <div class="form-group">
+      <label>Email address</label>
+      <input type="email" class="form-input" id="login-email" placeholder="admin@flaneur.com" value="admin@flaneur.com">
+    </div>
+    <div class="form-group">
+      <label>Password</label>
+      <div class="pw-wrap">
+        <input type="password" class="form-input" id="login-pw" placeholder="Enter password" value="admin123">
+        <button class="pw-toggle" onclick="togglePw()">Show</button>
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="checkbox-label"><input type="checkbox" id="remember-me" checked> Remember me</label>
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Sign In</button>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app">
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">flaneur</div>
+      <div class="sidebar-sub">Admin</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label" style="padding:12px 16px 4px;font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('orders')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" stroke-width="2" stroke-linecap="round"/></svg>
+        Orders
+      </div>
+      <div class="nav-item" onclick="showPage('products')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Products & Inventory
+      </div>
+      <div class="nav-item" onclick="showPage('messages')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" stroke-width="2" stroke-linecap="round"/></svg>
+        Customer Messages
+        <span class="nav-badge" id="msg-badge">5</span>
+      </div>
+      <div class="nav-section-label" style="padding:12px 16px 4px;font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase">Reports</div>
+      <div class="nav-item" onclick="showPage('analytics')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" stroke-width="2" stroke-linecap="round"/></svg>
+        Analytics
+      </div>
+      <div class="nav-section-label" style="padding:12px 16px 4px;font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:.1em;text-transform:uppercase">System</div>
+      <div class="nav-item" onclick="showPage('settings')">
+        <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" stroke-width="2"/><circle cx="12" cy="12" r="3" stroke-width="2"/></svg>
+        Settings
+      </div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-pill">
+        <div class="user-avatar" id="sidebar-avatar">A</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebar-name">Admin User</div>
+          <div class="user-role">Administrator</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="page-title">Dashboard</div>
+      <div class="topbar-right">
+        <span style="font-size:12px;color:var(--text-2)" id="topbar-date"></span>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="grid-4" style="margin-bottom:14px">
+          <div class="kpi">
+            <div class="kpi-label">Revenue This Month</div>
+            <div class="kpi-value" id="kpi-rev">Rp 0</div>
+            <div class="kpi-meta">
+              <span class="badge badge-green">↑ +18%</span>
+              <span class="kpi-sub">vs last month</span>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">New Orders</div>
+            <div class="kpi-value" id="kpi-orders">0</div>
+            <div class="kpi-meta">
+              <span class="badge badge-green">↑ +12%</span>
+              <span class="kpi-sub">vs last month</span>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Website Visitors</div>
+            <div class="kpi-value">14,280</div>
+            <div class="kpi-meta">
+              <span class="badge badge-green">↑ +42%</span>
+              <span class="kpi-sub">vs last month</span>
+            </div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Conversion Rate</div>
+            <div class="kpi-value">3.2%</div>
+            <div class="kpi-meta">
+              <span class="badge badge-red">↓ -0.4%</span>
+              <span class="kpi-sub">vs last month</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Revenue Trend</span>
+              <span class="kpi-sub">Last 6 months</span>
+            </div>
+            <div class="chart-container"><canvas id="revChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Website Traffic</span>
+              <span class="kpi-sub">Last 6 months</span>
+            </div>
+            <div class="chart-container"><canvas id="trafficChart"></canvas></div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:14px">
+          <div class="card" style="grid-column:span 2">
+            <div class="card-header">
+              <span class="card-title">Recent Orders</span>
+              <button class="card-action" onclick="showPage('orders')">View all →</button>
+            </div>
+            <div class="table-wrap">
+              <table id="dash-orders-table">
+                <thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Status</th><th>Total</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Business Insights</span>
+              <span class="badge badge-blue">Auto</span>
+            </div>
+            <div id="insights-list"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Top Selling Products</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Product</th><th>Units Sold</th><th>Revenue</th></tr></thead>
+                <tbody id="top-products-table"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">Low Stock Alerts</span>
+              <span class="badge badge-orange">Alert</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Product</th><th>Size</th><th>Stock</th></tr></thead>
+                <tbody id="low-stock-table"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ORDERS PAGE -->
+      <div class="page" id="page-orders">
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="kpi">
+            <div class="kpi-label">Need To Ship</div>
+            <div class="kpi-value" id="o-need-ship">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">In Shipping</div>
+            <div class="kpi-value" id="o-shipping">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Completed</div>
+            <div class="kpi-value" id="o-done">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Total Orders</div>
+            <div class="kpi-value" id="o-total">0</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="tabs" id="order-tabs">
+            <div class="tab active" data-tab="all" onclick="filterOrders('all',this)">All Orders</div>
+            <div class="tab" data-tab="Need To Ship" onclick="filterOrders('Need To Ship',this)">Need To Ship</div>
+            <div class="tab" data-tab="Shipping" onclick="filterOrders('Shipping',this)">Shipping</div>
+            <div class="tab" data-tab="Completed" onclick="filterOrders('Completed',this)">Completed</div>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="order-search" placeholder="Search orders, customer, product..." oninput="renderOrders()">
+            </div>
+            <select class="filter-select" id="order-sort" onchange="renderOrders()">
+              <option value="date-desc">Newest First</option>
+              <option value="date-asc">Oldest First</option>
+              <option value="total-desc">Highest Total</option>
+              <option value="total-asc">Lowest Total</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Order ID</th><th>Date</th><th>Customer</th><th>Product</th><th>Size</th><th>Qty</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="orders-tbody"></tbody>
+            </table>
+          </div>
+          <div class="pagination" id="orders-pagination"></div>
+        </div>
+      </div>
+
+      <!-- PRODUCTS PAGE -->
+      <div class="page" id="page-products">
+        <div class="grid-4" style="margin-bottom:16px">
+          <div class="kpi">
+            <div class="kpi-label">Total Products</div>
+            <div class="kpi-value" id="p-total">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">In Stock</div>
+            <div class="kpi-value" id="p-instock">0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Low Stock</div>
+            <div class="kpi-value" id="p-low">0</div>
+            <div class="kpi-meta"><span class="badge badge-orange">Alert</span></div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Out of Stock</div>
+            <div class="kpi-value" id="p-out">0</div>
+            <div class="kpi-meta"><span class="badge badge-red">Critical</span></div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:16px">
+          <div class="card">
+            <div class="card-header"><span class="card-title">Best Selling Sizes</span></div>
+            <div class="chart-container" style="height:160px"><canvas id="sizeChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Stock by Category</span></div>
+            <div class="chart-container" style="height:160px"><canvas id="catChart"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Low Stock by Size</span></div>
+            <div id="low-stock-size-list" style="padding-top:4px"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <span class="card-title">Products & Inventory</span>
+            <button class="btn btn-navy btn-sm" onclick="openProductModal()">+ Add Product</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg class="search-icon" width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+              <input type="text" id="product-search" placeholder="Search products..." oninput="renderProducts()">
+            </div>
+            <select class="filter-select" id="product-cat-filter" onchange="renderProducts()">
+              <option value="">All Categories</option>
+              <option>Top</option>
+              <option>Shirt</option>
+              <option>Blouse</option>
+              <option>Dress</option>
+              <option>Outerwear</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Image</th><th>Product Name</th><th>Category</th><th>Price</th><th>S</th><th>M</th><th>L</th><th>XL</th><th>Total</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="products-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGES PAGE -->
+      <div class="page" id="page-messages">
+        <div class="grid-4" style="margin-bottom:14px">
+          <div class="kpi"><div class="kpi-label">New Today</div><div class="kpi-value">8</div></div>
+          <div class="kpi"><div class="kpi-label">Open</div><div class="kpi-value" id="msg-open-count">0</div></div>
+          <div class="kpi"><div class="kpi-label">Resolved</div><div class="kpi-value" id="msg-res-count">0</div></div>
+          <div class="kpi"><div class="kpi-label">Avg Response</div><div class="kpi-value">1.4h</div></div>
+        </div>
+        <div class="messages-layout">
+          <div class="msg-list">
+            <div class="msg-list-header">
+              <div class="msg-list-search">
+                <svg width="12" height="12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke-width="2"/><path d="m21 21-4.35-4.35" stroke-width="2" stroke-linecap="round"/></svg>
+                <input type="text" id="msg-search" placeholder="Search conversations..." oninput="renderMsgList()">
+              </div>
+              <div style="display:flex;gap:6px;margin-top:8px">
+                <select class="filter-select" style="flex:1;font-size:11px" id="msg-status-filter" onchange="renderMsgList()">
+                  <option value="">All Status</option>
+                  <option>New</option>
+                  <option>Open</option>
+                  <option>Waiting For Customer</option>
+                  <option>Resolved</option>
+                </select>
+              </div>
+            </div>
+            <div id="msg-list-items"></div>
+          </div>
+          <div class="msg-window" id="msg-window">
+            <div id="msg-empty" style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--text-3);font-size:13px">
+              Select a conversation to view
+            </div>
+            <div id="msg-active-view" style="display:none;flex-direction:column;height:100%">
+              <div class="msg-topbar">
+                <div class="msg-topbar-info">
+                  <div class="msg-avatar" id="active-avatar">A</div>
+                  <div>
+                    <div class="msg-customer-name" id="active-name">Customer</div>
+                    <div class="msg-customer-sub" id="active-sub">customer@email.com · 3 orders · Rp 890,000</div>
+                  </div>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <select class="filter-select" style="font-size:11px" id="active-status" onchange="updateMsgStatus()">
+                    <option>New</option>
+                    <option>Open</option>
+                    <option>Waiting For Customer</option>
+                    <option>Resolved</option>
+                  </select>
+                  <button class="btn btn-outline btn-sm" onclick="markResolved()">Mark Resolved</button>
+                </div>
+              </div>
+              <div class="msg-chat" id="msg-chat-area"></div>
+              <div class="msg-input-area">
+                <div class="msg-quick-replies">
+                  <span style="font-size:11px;color:var(--text-3);margin-right:4px">Quick:</span>
+                  <button class="qr-btn" onclick="insertQR('shipping')">📦 Shipping Info</button>
+                  <button class="qr-btn" onclick="insertQR('return')">↩ Return Policy</button>
+                  <button class="qr-btn" onclick="insertQR('size')">📏 Size Guide</button>
+                  <button class="qr-btn" onclick="insertQR('payment')">💳 Payment Methods</button>
+                </div>
+                <div class="msg-input-row" style="margin-top:8px">
+                  <textarea class="msg-input" id="msg-reply-input" rows="2" placeholder="Type your reply..."></textarea>
+                  <div style="display:flex;flex-direction:column;gap:6px">
+                    <button class="btn btn-navy btn-sm" onclick="sendReply()">Send</button>
+                    <button class="btn btn-outline btn-sm" onclick="addNote()">Note</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANALYTICS PAGE -->
+      <div class="page" id="page-analytics">
+        <div class="tabs analytics-tabs" id="analytics-tabs">
+          <div class="tab active" onclick="showAnalyticsTab('business',this)">Business</div>
+          <div class="tab" onclick="showAnalyticsTab('customer',this)">Customer</div>
+          <div class="tab" onclick="showAnalyticsTab('marketing',this)">Marketing</div>
+          <div class="tab" onclick="showAnalyticsTab('ai',this)">
+            <span class="ai-badge" style="margin-right:4px">✦ AI</span>Demand Forecast
+          </div>
+        </div>
+
+        <!-- BUSINESS TAB -->
+        <div id="atab-business">
+          <div class="grid-3" style="margin-bottom:14px">
+            <div class="kpi"><div class="kpi-label">Total Revenue</div><div class="kpi-value">Rp 124.5M</div><div class="kpi-meta"><span class="badge badge-green">↑ +18%</span><span class="kpi-sub">YTD</span></div></div>
+            <div class="kpi"><div class="kpi-label">Total Orders</div><div class="kpi-value">1,248</div><div class="kpi-meta"><span class="badge badge-green">↑ +12%</span></div></div>
+            <div class="kpi"><div class="kpi-label">Avg Order Value</div><div class="kpi-value">Rp 99,800</div><div class="kpi-meta"><span class="badge badge-green">↑ +5%</span></div></div>
+            <div class="kpi"><div class="kpi-label">Conversion Rate</div><div class="kpi-value">3.2%</div><div class="kpi-meta"><span class="badge badge-red">↓ -0.4%</span></div></div>
+            <div class="kpi"><div class="kpi-label">Website Visitors</div><div class="kpi-value">38,940</div><div class="kpi-meta"><span class="badge badge-green">↑ +42%</span></div></div>
+            <div class="kpi"><div class="kpi-label">Returning Customers</div><div class="kpi-value">34%</div><div class="kpi-meta"><span class="badge badge-blue">Stable</span></div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Monthly Revenue</span></div>
+              <div class="chart-container"><canvas id="a-revChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Orders Trend</span></div>
+              <div class="chart-container"><canvas id="a-ordersChart"></canvas></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Top Products by Revenue</span></div>
+              <div class="chart-container"><canvas id="a-topProductsChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Best Selling Sizes</span></div>
+              <div class="chart-container"><canvas id="a-sizesChart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUSTOMER TAB -->
+        <div id="atab-customer" style="display:none">
+          <div class="grid-4" style="margin-bottom:14px">
+            <div class="kpi"><div class="kpi-label">Total Customers</div><div class="kpi-value">892</div><div class="kpi-meta"><span class="badge badge-green">↑ +8%</span></div></div>
+            <div class="kpi"><div class="kpi-label">New Customers</div><div class="kpi-value">124</div><div class="kpi-meta"><span class="kpi-sub">This month</span></div></div>
+            <div class="kpi"><div class="kpi-label">Returning</div><div class="kpi-value">304</div><div class="kpi-meta"><span class="badge badge-green">34%</span></div></div>
+            <div class="kpi"><div class="kpi-label">Customer LTV</div><div class="kpi-value">Rp 348K</div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Customer Growth</span></div>
+              <div class="chart-container"><canvas id="a-custChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Top Customers</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Customer</th><th>Orders</th><th>Total Spent</th><th>Last Purchase</th></tr></thead>
+                  <tbody id="top-customers-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MARKETING TAB -->
+        <div id="atab-marketing" style="display:none">
+          <div class="grid-4" style="margin-bottom:14px">
+            <div class="kpi"><div class="kpi-label">Total Visitors</div><div class="kpi-value">38,940</div><div class="kpi-meta"><span class="badge badge-green">↑ +42%</span></div></div>
+            <div class="kpi"><div class="kpi-label">From Instagram</div><div class="kpi-value">14,200</div><div class="kpi-meta"><span class="badge badge-orange">36%</span></div></div>
+            <div class="kpi"><div class="kpi-label">From TikTok</div><div class="kpi-value">9,840</div><div class="kpi-meta"><span class="badge badge-blue">25%</span></div></div>
+            <div class="kpi"><div class="kpi-label">Conversion</div><div class="kpi-value">3.2%</div><div class="kpi-meta"><span class="badge badge-red">↓ -0.4%</span></div></div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Traffic Sources</span></div>
+              <div class="chart-container"><canvas id="a-trafficSourceChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Visitor Growth by Channel</span></div>
+              <div class="chart-container"><canvas id="a-channelChart"></canvas></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-header"><span class="card-title">Campaign Performance</span></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Campaign</th><th>Channel</th><th>Visitors</th><th>Conversion</th><th>Revenue</th><th>Status</th></tr></thead>
+                <tbody id="campaign-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI TAB -->
+        <div id="atab-ai" style="display:none">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+            <span class="ai-badge">✦ AI Powered</span>
+            <span style="font-size:12px;color:var(--text-2)">Demand forecasting based on historical sales data and trend analysis</span>
+          </div>
+          <div class="grid-4" style="margin-bottom:14px">
+            <div class="kpi" style="border-color:var(--purple)">
+              <div class="kpi-label">Forecast Accuracy</div>
+              <div class="kpi-value" style="color:var(--purple)">92.4%</div>
+            </div>
+            <div class="kpi" style="border-color:var(--purple)">
+              <div class="kpi-label">Predicted Revenue</div>
+              <div class="kpi-value" style="color:var(--purple)">Rp 28.6M</div>
+            </div>
+            <div class="kpi" style="border-color:var(--purple)">
+              <div class="kpi-label">Predicted Units</div>
+              <div class="kpi-value" style="color:var(--purple)">314</div>
+            </div>
+            <div class="kpi" style="border-color:var(--red)">
+              <div class="kpi-label">Products at Risk</div>
+              <div class="kpi-value" style="color:var(--red)">3</div>
+              <div class="kpi-meta"><span class="badge badge-red">High Risk</span></div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-bottom:14px">
+            <div class="card" style="border-color:rgba(139,92,246,.3)">
+              <div class="card-header"><span class="card-title">Sales Forecast</span><span class="ai-badge">✦ AI</span></div>
+              <div class="chart-container"><canvas id="a-forecastChart"></canvas></div>
+            </div>
+            <div class="card" style="border-color:rgba(139,92,246,.3)">
+              <div class="card-header"><span class="card-title">AI Recommendations</span><span class="ai-badge">✦ AI</span></div>
+              <div id="ai-recs"></div>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-header"><span class="card-title">Demand Forecast by Product</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Product</th><th>Current Sales</th><th>Predicted</th><th>Growth %</th></tr></thead>
+                  <tbody id="demand-forecast-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><span class="card-title">Inventory Risk Assessment</span></div>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>Product</th><th>Current Stock</th><th>Predicted Demand</th><th>Risk</th></tr></thead>
+                  <tbody id="inv-risk-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS PAGE -->
+      <div class="page" id="page-settings">
+        <div class="grid-2">
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="settings-title">Staff Profile</div>
+              <div class="form-group-m"><label>Full Name</label><input type="text" id="s-name" value="Admin User"></div>
+              <div class="form-group-m"><label>Email</label><input type="email" id="s-email" value="admin@flaneur.com"></div>
+              <div class="form-group-m"><label>Role</label><input type="text" id="s-role" value="Administrator" readonly style="background:var(--bg)"></div>
+              <button class="btn btn-navy" onclick="saveProfile()">Save Changes</button>
+            </div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="settings-title">Company Information</div>
+              <div class="form-group-m"><label>Brand Name</label><input type="text" id="s-brand" value="Flaneur"></div>
+              <div class="form-group-m"><label>Contact Email</label><input type="email" id="s-cemail" value="hello@flaneur.com"></div>
+              <div class="form-group-m"><label>Phone</label><input type="text" id="s-phone" value="+62 812 3456 7890"></div>
+              <div class="form-group-m"><label>Address</label><textarea id="s-addr">Jl. Kemang Raya No. 12, Jakarta Selatan 12730</textarea></div>
+              <button class="btn btn-navy" onclick="saveCompany()">Save Changes</button>
+            </div>
+          </div>
+          <div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="settings-title">Notification Settings</div>
+              <div class="settings-row">
+                <div><div class="settings-label">New Order Alerts</div><div class="settings-desc">Get notified when a new order is placed</div></div>
+                <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+              </div>
+              <div class="settings-row">
+                <div><div class="settings-label">Low Stock Alerts</div><div class="settings-desc">Notify when inventory drops below 10</div></div>
+                <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+              </div>
+              <div class="settings-row">
+                <div><div class="settings-label">New Message Alerts</div><div class="settings-desc">Notify on new customer messages</div></div>
+                <button class="toggle on" onclick="this.classList.toggle('on')"></button>
+              </div>
+              <div class="settings-row">
+                <div><div class="settings-label">Weekly Report</div><div class="settings-desc">Receive weekly performance summary</div></div>
+                <button class="toggle" onclick="this.classList.toggle('on')"></button>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="settings-title">Appearance</div>
+              <div class="settings-row">
+                <div><div class="settings-label">Dark Mode</div><div class="settings-desc">Switch to dark interface</div></div>
+                <button class="toggle" id="dark-toggle" onclick="toggleDark()"></button>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom:14px">
+              <div class="settings-title">Brand Logo</div>
+              <p style="font-size:12px;color:var(--text-2);margin-bottom:12px">Upload a custom logo to replace the default Flaneur wordmark.</p>
+              <div class="img-upload-area" onclick="document.getElementById('logo-upload').click()">
+                <input type="file" id="logo-upload" accept="image/*" onchange="uploadLogo(this)">
+                <img id="logo-preview" src="" alt="" class="img-preview" style="display:none">
+                <div id="logo-placeholder">
+                  <div style="font-size:24px;margin-bottom:6px;color:var(--text-3)">⬆</div>
+                  <div style="font-size:12px;font-weight:500">Click to upload logo</div>
+                  <div style="font-size:11px;color:var(--text-3);margin-top:3px">PNG, JPG — recommended 200×60px</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="settings-title">Account</div>
+              <button class="btn btn-danger" style="width:100%" onclick="doLogout()">Sign Out of Flaneur Admin</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- PRODUCT MODAL -->
+<div class="modal-bg" id="product-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Add Product</div>
+      <button class="modal-close" onclick="closeModal('product-modal')">✕</button>
+    </div>
+    <div>
+      <div class="form-group-m form-full">
+        <label>Product Image</label>
+        <div class="img-upload-area" onclick="document.getElementById('prod-img-upload').click()" style="padding:12px">
+          <input type="file" id="prod-img-upload" accept="image/*" onchange="previewProdImg(this)">
+          <img id="prod-img-preview" src="" alt="" style="width:80px;height:80px;object-fit:cover;border-radius:6px;display:none;margin:0 auto">
+          <div id="prod-img-placeholder" style="text-align:center">
+            <div style="font-size:18px;color:var(--text-3)">⬆</div>
+            <div style="font-size:12px;color:var(--text-2)">Upload product image</div>
+          </div>
+        </div>
+        <input type="hidden" id="prod-img-data">
+      </div>
+      <div class="form-grid">
+        <div class="form-group-m form-full"><label>Product Name *</label><input type="text" id="prod-name" placeholder="e.g. Lois Top"></div>
+        <div class="form-group-m"><label>Category *</label>
+          <select id="prod-cat">
+            <option>Top</option><option>Shirt</option><option>Blouse</option><option>Dress</option><option>Outerwear</option>
+          </select>
+        </div>
+        <div class="form-group-m"><label>Price (Rp) *</label><input type="number" id="prod-price" placeholder="150000"></div>
+        <div class="form-group-m form-full"><label>Description</label><textarea id="prod-desc" placeholder="Product description..."></textarea></div>
+        <div class="form-group-m"><label>S Stock</label><input type="number" id="prod-s" value="0" min="0"></div>
+        <div class="form-group-m"><label>M Stock</label><input type="number" id="prod-m" value="0" min="0"></div>
+        <div class="form-group-m"><label>L Stock</label><input type="number" id="prod-l" value="0" min="0"></div>
+        <div class="form-group-m"><label>XL Stock</label><input type="number" id="prod-xl" value="0" min="0"></div>
+        <div class="form-group-m form-full">
+          <label>Total Stock</label>
+          <input type="text" id="prod-total" readonly style="background:var(--bg);" value="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('product-modal')">Cancel</button>
+      <button class="btn btn-navy" onclick="saveProduct()" id="save-product-btn">Add Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- ORDER STATUS MODAL -->
+<div class="modal-bg" id="status-modal">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-header">
+      <div class="modal-title">Update Order Status</div>
+      <button class="modal-close" onclick="closeModal('status-modal')">✕</button>
+    </div>
+    <div>
+      <p style="font-size:12px;color:var(--text-2);margin-bottom:12px">Order: <strong id="status-order-id"></strong></p>
+      <div class="form-group-m">
+        <label>New Status</label>
+        <select id="new-status">
+          <option>Need To Ship</option>
+          <option>Shipping</option>
+          <option>Completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('status-modal')">Cancel</button>
+      <button class="btn btn-navy" onclick="confirmStatusUpdate()">Update Status</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PRODUCTS_DEFAULT = [
+  {id:'p1',name:'Lois Top',cat:'Top',price:185000,desc:'Elegant fitted top with subtle drape.',s:12,m:5,l:18,xl:9,img:''},
+  {id:'p2',name:'Elise Shirt',cat:'Shirt',price:215000,desc:'Relaxed button-down with linen-blend fabric.',s:8,m:22,l:14,xl:6,img:''},
+  {id:'p3',name:'Clara Blouse',cat:'Blouse',price:175000,desc:'Flowy blouse with flutter sleeves.',s:15,m:18,l:7,xl:4,img:''},
+  {id:'p4',name:'Audrey Top',cat:'Top',price:195000,desc:'Classic square-neck top, versatile styling.',s:3,m:9,l:11,xl:20,img:''},
+  {id:'p5',name:'Margaux Dress',cat:'Dress',price:380000,desc:'Midi wrap dress in crepe fabric.',s:10,m:12,l:8,xl:5,img:''},
+  {id:'p6',name:'Vivienne Outerwear',cat:'Outerwear',price:540000,desc:'Structured blazer in wool-blend.',s:6,m:10,l:9,xl:3,img:''},
+];
+const CUSTOMERS = ['Siti Rahma','Dewi Kusuma','Rizki Amalia','Putri Lestari','Nadia Hasan','Ayu Permata','Indah Wulandari','Fitri Wahyuni','Rani Anggraini','Maya Santoso','Layla Ibrahim','Citra Nugroho','Tika Rahayu','Dita Saputra','Yuli Andriani','Bela Octavia','Fani Setiawan','Lia Kurniasih','Mira Puspita','Winda Pratiwi','Sari Marlina','Hana Wijaya','Dian Susanti','Eka Surya','Nina Prabowo'];
+const STATUS_LIST = ['Need To Ship','Need To Ship','Shipping','Completed','Completed','Completed'];
+const SIZES = ['S','M','L','XL'];
+
+function getProducts(){return JSON.parse(localStorage.getItem('fl_products')||'null')||PRODUCTS_DEFAULT}
+function saveProducts(p){localStorage.setItem('fl_products',JSON.stringify(p))}
+function getOrders(){return JSON.parse(localStorage.getItem('fl_orders')||'null')||generateOrders()}
+function saveOrders(o){localStorage.setItem('fl_orders',JSON.stringify(o))}
+function getMessages(){
+  const raw=localStorage.getItem('fl_messages');
+  if(!raw) return generateMessages();
+  try{
+    const msgs=JSON.parse(raw);
+    // migration: ensure fields are always valid
+    msgs.forEach(m=>{
+      if(typeof m.spent!=='number') m.spent=parseInt(m.spent)||0;
+      if(!Array.isArray(m.convo)) m.convo=[];
+      if(!m.status) m.status='Open';
+      if(!m.name) m.name='Unknown';
+    });
+    return msgs;
+  }catch(e){return generateMessages();}
+}
+function saveMessages(m){localStorage.setItem('fl_messages',JSON.stringify(m))}
+
+function generateOrders(){
+  const prods = getProducts();
+  const orders = [];
+  const now = new Date();
+  for(let i=1;i<=120;i++){
+    const prod = prods[Math.floor(Math.random()*prods.length)];
+    const qty = Math.floor(Math.random()*3)+1;
+    const d = new Date(now);
+    d.setDate(d.getDate() - Math.floor(Math.random()*90));
+    orders.push({
+      id:'FL-'+String(1000+i),
+      date:d.toISOString().slice(0,10),
+      customer:CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)],
+      product:prod.name,
+      size:SIZES[Math.floor(Math.random()*4)],
+      qty,
+      total:prod.price*qty,
+      status:STATUS_LIST[Math.floor(Math.random()*STATUS_LIST.length)]
+    });
+  }
+  orders.sort((a,b)=>b.date.localeCompare(a.date));
+  saveOrders(orders);
+  return orders;
+}
+
+const MSG_SUBJECTS = [
+  'Hi! I placed an order yesterday, can you check when it will arrive?',
+  'Hello, I want to ask about the return policy for online purchases.',
+  'Is size M available for the Lois Top? I couldn\'t find it on the website.',
+  'I just received my order and one item seems to have a small defect.',
+  'Can I change the delivery address for my recent order FL-1034?',
+  'What payment methods do you accept? I want to use GoPay.',
+  'Hi! Do you have any ongoing promotions or discount codes?',
+  'I\'ve been waiting for 5 days and my order hasn\'t arrived yet.',
+  'Can you help me with the sizing guide? I\'m between M and L.',
+  'Is the Clara Blouse restocking soon? It says out of stock.',
+  'I love the Elise Shirt! Will it come in other colors?',
+  'My tracking number doesn\'t seem to be working. Can you help?',
+  'I want to cancel my order. Is it still possible?',
+  'Do you ship internationally? I\'m in Singapore.',
+  'When will the new collection be released?',
+];
+const STAFF_REPLIES = [
+  'Thank you for reaching out! Your order is currently being processed and will be shipped within 1-2 business days.',
+  'Our return policy allows exchanges within 7 days of delivery. Please keep the original packaging.',
+  'We do have size M in stock! You can go ahead and place your order.',
+  'We\'re so sorry to hear that! Please send us a photo and we\'ll arrange a replacement immediately.',
+  'Sure! Please provide your new address and we\'ll update it right away as your order hasn\'t been shipped yet.',
+];
+const MSG_STATUSES = ['New','Open','Waiting For Customer','Resolved'];
+
+function generateMessages(){
+  const msgs = [];
+  const now = new Date();
+  for(let i=0;i<55;i++){
+    const cust = CUSTOMERS[Math.floor(Math.random()*CUSTOMERS.length)];
+    const d = new Date(now);
+    d.setHours(d.getHours()-Math.floor(Math.random()*240));
+    const status = MSG_STATUSES[Math.floor(Math.random()*MSG_STATUSES.length)];
+    const unread = status === 'New' ? Math.floor(Math.random()*3)+1 : 0;
+    const convo = [];
+    const firstMsg = MSG_SUBJECTS[Math.floor(Math.random()*MSG_SUBJECTS.length)];
+    convo.push({from:'customer',text:firstMsg,time:d.toISOString(),type:'msg'});
+    if(status !== 'New'){
+      const rd = new Date(d); rd.setMinutes(rd.getMinutes()+Math.floor(Math.random()*60)+5);
+      convo.push({from:'staff',text:STAFF_REPLIES[Math.floor(Math.random()*STAFF_REPLIES.length)],time:rd.toISOString(),type:'msg'});
+    }
+    msgs.push({
+      id:'c'+i,
+      name:cust,
+      email:cust.toLowerCase().replace(' ','.')+Math.floor(Math.random()*99)+'@gmail.com',
+      phone:'+62 81'+Math.floor(Math.random()*9)+' '+Math.floor(1000+Math.random()*8999)+' '+Math.floor(1000+Math.random()*8999),
+      orders:Math.floor(Math.random()*8)+1,
+      spent:(Math.floor(Math.random()*20)+1)*100000,
+      lastPurchase:new Date(d).toISOString().slice(0,10),
+      status,
+      unread,
+      lastMsg:firstMsg,
+      time:d.toISOString(),
+      convo
+    });
+  }
+  msgs.sort((a,b)=>new Date(b.time)-new Date(a.time));
+  saveMessages(msgs);
+  return msgs;
+}
+
+// ===== AUTH =====
+function doLogin(){
+  const email = document.getElementById('login-email').value;
+  const pw = document.getElementById('login-pw').value;
+  const err = document.getElementById('login-error');
+  if(email==='admin@flaneur.com' && pw==='admin123'){
+    localStorage.setItem('fl_session',JSON.stringify({email,name:'Admin User',time:Date.now()}));
+    err.style.display='none';
+    showApp();
+  }else{
+    err.style.display='block';
+  }
+}
+function doLogout(){
+  localStorage.removeItem('fl_session');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+function togglePw(){
+  const inp = document.getElementById('login-pw');
+  const btn = inp.nextElementSibling;
+  if(inp.type==='password'){inp.type='text';btn.textContent='Hide';}
+  else{inp.type='password';btn.textContent='Show';}
+}
+function showApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='flex';
+  initApp();
+}
+
+// ===== INIT =====
+let chartsInit = {};
+function initApp(){
+  document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-ID',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+  renderDashboard();
+  renderOrderStats();
+  renderProducts();
+  renderMsgList();
+  updateMsgCounts();
+}
+
+// ===== NAV =====
+function showPage(page){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  const titles = {dashboard:'Dashboard',orders:'Orders',products:'Products & Inventory',messages:'Customer Messages',analytics:'Analytics',settings:'Settings'};
+  document.getElementById('page-title').textContent = titles[page]||page;
+  event && event.currentTarget && event.currentTarget.classList.add('active');
+  // find nav item
+  document.querySelectorAll('.nav-item').forEach(n=>{
+    if(n.getAttribute('onclick')&&n.getAttribute('onclick').includes("'"+page+"'")){n.classList.add('active');}
+  });
+  if(page==='orders') renderOrders();
+  if(page==='products'){renderProducts();renderProductCharts();}
+  if(page==='analytics'){renderAnalyticsBusiness();}
+}
+
+// ===== DASHBOARD =====
+function renderDashboard(){
+  const orders = getOrders();
+  const thisMonth = new Date().toISOString().slice(0,7);
+  const mo = orders.filter(o=>o.date.startsWith(thisMonth));
+  const rev = mo.reduce((s,o)=>s+o.total,0);
+  document.getElementById('kpi-rev').textContent = 'Rp '+rev.toLocaleString('id-ID');
+  document.getElementById('kpi-orders').textContent = mo.length;
+
+  // recent orders table
+  const tbody = document.getElementById('dash-orders-table').querySelector('tbody');
+  tbody.innerHTML = orders.slice(0,8).map(o=>`
+    <tr>
+      <td><span style="font-weight:600;color:var(--navy)">${o.id}</span></td>
+      <td>${o.customer}</td>
+      <td>${o.product}</td>
+      <td><span class="status ${statusClass(o.status)}">${o.status}</span></td>
+      <td>Rp ${o.total.toLocaleString('id-ID')}</td>
+    </tr>`).join('');
+
+  // top products
+  const productSales = {};
+  orders.forEach(o=>{
+    if(!productSales[o.product]) productSales[o.product]={units:0,rev:0};
+    productSales[o.product].units+=o.qty;
+    productSales[o.product].rev+=o.total;
+  });
+  const sorted = Object.entries(productSales).sort((a,b)=>b[1].rev-a[1].rev);
+  document.getElementById('top-products-table').innerHTML = sorted.slice(0,5).map(([name,d])=>`
+    <tr><td>${name}</td><td>${d.units}</td><td>Rp ${d.rev.toLocaleString('id-ID')}</td></tr>`).join('');
+
+  // low stock
+  const prods = getProducts();
+  const lowItems = [];
+  prods.forEach(p=>{
+    ['s','m','l','xl'].forEach(sz=>{
+      if(p[sz]<10 && p[sz]>0) lowItems.push({name:p.name,size:sz.toUpperCase(),stock:p[sz]});
+    });
+  });
+  document.getElementById('low-stock-table').innerHTML = lowItems.slice(0,6).map(i=>`
+    <tr><td>${i.name}</td><td>${i.size}</td><td><span class="badge badge-orange">${i.stock}</span></td></tr>`).join('');
+
+  // insights
+  const insights = [
+    {dot:'var(--green)',text:'Lois Top sales increased by 18% this month',meta:'Revenue driver'},
+    {dot:'var(--orange)',text:'Size M inventory is running low across 3 products',meta:'Restock needed'},
+    {dot:'var(--blue)',text:'Website traffic increased by 42% — TikTok campaign performing well',meta:'Marketing'},
+    {dot:'var(--purple)',text:'Audrey Top predicted to sell out within 10 days',meta:'AI Forecast'},
+    {dot:'var(--green)',text:'34% of orders this month are from returning customers',meta:'Loyalty'},
+    {dot:'var(--red)',text:'Vivienne Outerwear XL stock down to 3 units',meta:'Low Stock Alert'},
+  ];
+  document.getElementById('insights-list').innerHTML = insights.map(i=>`
+    <div class="insight-item">
+      <div class="insight-dot" style="background:${i.dot}"></div>
+      <div><div class="insight-text">${i.text}</div><div class="insight-meta">${i.meta}</div></div>
+    </div>`).join('');
+
+  // charts
+  if(!chartsInit.rev){
+    chartsInit.rev=true;
+    new Chart(document.getElementById('revChart'),{type:'line',data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets:[{label:'Revenue',data:[18200000,22400000,19800000,24600000,21900000,28300000],borderColor:'#1F2A44',backgroundColor:'rgba(31,42,68,.08)',fill:true,tension:.4,pointRadius:3}]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'Rp '+v.toLocaleString('id-ID').slice(0,4)+'K'},grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+    new Chart(document.getElementById('trafficChart'),{type:'line',data:{
+      labels:['Jan','Feb','Mar','Apr','May','Jun'],
+      datasets:[{label:'Visitors',data:[5200,6800,7100,9400,11200,14280],borderColor:'#0D9488',backgroundColor:'rgba(13,148,136,.08)',fill:true,tension:.4,pointRadius:3}]
+    },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+  }
+}
+
+// ===== ORDERS =====
+let orderFilter='all', orderPage=1, ordersPerPage=15;
+function filterOrders(filter,el){
+  orderFilter=filter;
+  orderPage=1;
+  document.querySelectorAll('#order-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  renderOrders();
+}
+function renderOrders(){
+  const orders = getOrders();
+  const search = document.getElementById('order-search').value.toLowerCase();
+  const sort = document.getElementById('order-sort').value;
+  let filtered = orders.filter(o=>{
+    const matchStatus = orderFilter==='all'||o.status===orderFilter;
+    const matchSearch = !search || o.id.toLowerCase().includes(search)||o.customer.toLowerCase().includes(search)||o.product.toLowerCase().includes(search);
+    return matchStatus && matchSearch;
+  });
+  filtered.sort((a,b)=>{
+    if(sort==='date-desc') return b.date.localeCompare(a.date);
+    if(sort==='date-asc') return a.date.localeCompare(b.date);
+    if(sort==='total-desc') return b.total-a.total;
+    return a.total-b.total;
+  });
+  const start=(orderPage-1)*ordersPerPage, end=start+ordersPerPage;
+  const page = filtered.slice(start,end);
+  document.getElementById('orders-tbody').innerHTML = page.map(o=>`
+    <tr>
+      <td><span style="font-weight:600;color:var(--navy)">${o.id}</span></td>
+      <td>${o.date}</td>
+      <td>${o.customer}</td>
+      <td>${o.product}</td>
+      <td>${o.size}</td>
+      <td>${o.qty}</td>
+      <td>Rp ${o.total.toLocaleString('id-ID')}</td>
+      <td><span class="status ${statusClass(o.status)}">${o.status}</span></td>
+      <td><button class="btn btn-outline btn-sm" onclick="openStatusModal('${o.id}','${o.status}')">Update</button></td>
+    </tr>`).join('');
+  // pagination
+  const totalPages = Math.ceil(filtered.length/ordersPerPage);
+  let pag='';
+  for(let i=1;i<=Math.min(totalPages,8);i++) pag+=`<button class="page-btn${i===orderPage?' active':''}" onclick="orderPage=${i};renderOrders()">${i}</button>`;
+  document.getElementById('orders-pagination').innerHTML=pag;
+}
+function renderOrderStats(){
+  const orders = getOrders();
+  document.getElementById('o-need-ship').textContent = orders.filter(o=>o.status==='Need To Ship').length;
+  document.getElementById('o-shipping').textContent = orders.filter(o=>o.status==='Shipping').length;
+  document.getElementById('o-done').textContent = orders.filter(o=>o.status==='Completed').length;
+  document.getElementById('o-total').textContent = orders.length;
+}
+function statusClass(s){
+  if(s==='Need To Ship') return 'status-ship';
+  if(s==='Shipping') return 'status-shipping';
+  if(s==='Completed') return 'status-done';
+  if(s==='New') return 'status-new';
+  if(s==='Open') return 'status-open';
+  if(s==='Waiting For Customer') return 'status-waiting';
+  if(s==='Resolved') return 'status-resolved';
+  return 'status-new';
+}
+let editingOrderId=null;
+function openStatusModal(id,status){
+  editingOrderId=id;
+  document.getElementById('status-order-id').textContent=id;
+  document.getElementById('new-status').value=status;
+  document.getElementById('status-modal').classList.add('open');
+}
+function confirmStatusUpdate(){
+  const orders = getOrders();
+  const o = orders.find(x=>x.id===editingOrderId);
+  if(o) o.status=document.getElementById('new-status').value;
+  saveOrders(orders);
+  closeModal('status-modal');
+  renderOrders();
+  renderOrderStats();
+}
+
+// ===== PRODUCTS =====
+let editingProductId=null;
+function renderProducts(){
+  const prods = getProducts();
+  const search = document.getElementById('product-search').value.toLowerCase();
+  const cat = document.getElementById('product-cat-filter').value;
+  let filtered = prods.filter(p=>{
+    return (!search||p.name.toLowerCase().includes(search)||p.cat.toLowerCase().includes(search))
+      && (!cat||p.cat===cat);
+  });
+  const total = filtered.length;
+  const instock = filtered.filter(p=>getStockStatus(p)==='In Stock').length;
+  const low = filtered.filter(p=>getStockStatus(p)==='Low Stock').length;
+  const out = filtered.filter(p=>getStockStatus(p)==='Out Of Stock').length;
+  document.getElementById('p-total').textContent=total;
+  document.getElementById('p-instock').textContent=instock;
+  document.getElementById('p-low').textContent=low;
+  document.getElementById('p-out').textContent=out;
+  document.getElementById('products-tbody').innerHTML = filtered.map(p=>{
+    const tot = p.s+p.m+p.l+p.xl;
+    const ss = getStockStatus(p);
+    const imgEl = p.img?`<img src="${p.img}" class="prod-img">`:
+      `<div class="prod-img-placeholder">👗</div>`;
+    return `<tr>
+      <td>${imgEl}</td>
+      <td><span style="font-weight:600">${p.name}</span></td>
+      <td>${p.cat}</td>
+      <td>Rp ${p.price.toLocaleString('id-ID')}</td>
+      <td>${p.s}</td><td>${p.m}</td><td>${p.l}</td><td>${p.xl}</td>
+      <td><span style="font-weight:600">${tot}</span></td>
+      <td><span class="status ${ss==='In Stock'?'status-instock':ss==='Low Stock'?'status-low':'status-out'}">${ss}</span></td>
+      <td>
+        <button class="btn btn-outline btn-sm" style="margin-right:4px" onclick="editProduct('${p.id}')">Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteProduct('${p.id}')">Del</button>
+      </td>
+    </tr>`;
+  }).join('');
+  // low stock by size
+  let lowSizes = {S:0,M:0,L:0,XL:0};
+  prods.forEach(p=>{if(p.s<10)lowSizes.S++;if(p.m<10)lowSizes.M++;if(p.l<10)lowSizes.L++;if(p.xl<10)lowSizes.XL++;});
+  document.getElementById('low-stock-size-list').innerHTML=Object.entries(lowSizes).map(([sz,n])=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border)">
+      <span style="font-weight:500">Size ${sz}</span>
+      <span class="badge badge-${n>2?'red':n>0?'orange':'green'}">${n} products</span>
+    </div>`).join('');
+}
+function getStockStatus(p){
+  const tot=p.s+p.m+p.l+p.xl;
+  if(tot===0) return 'Out Of Stock';
+  if(p.s<10||p.m<10||p.l<10||p.xl<10) return 'Low Stock';
+  return 'In Stock';
+}
+function renderProductCharts(){
+  if(chartsInit.size) return;
+  chartsInit.size=true;
+  const prods=getProducts();
+  let s=0,m=0,l=0,xl=0;
+  prods.forEach(p=>{s+=p.s;m+=p.m;l+=p.l;xl+=p.xl;});
+  new Chart(document.getElementById('sizeChart'),{type:'doughnut',data:{
+    labels:['S','M','L','XL'],
+    datasets:[{data:[s,m,l,xl],backgroundColor:['#1F2A44','#3B82F6','#10B981','#8B5CF6'],borderWidth:2}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11}}}}}});
+  const cats={};prods.forEach(p=>{cats[p.cat]=(cats[p.cat]||0)+p.s+p.m+p.l+p.xl;});
+  new Chart(document.getElementById('catChart'),{type:'bar',data:{
+    labels:Object.keys(cats),
+    datasets:[{data:Object.values(cats),backgroundColor:'#1F2A44',borderRadius:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+}
+function openProductModal(id){
+  editingProductId=null;
+  document.getElementById('modal-title').textContent='Add Product';
+  document.getElementById('save-product-btn').textContent='Add Product';
+  ['prod-name','prod-desc'].forEach(id=>document.getElementById(id).value='');
+  ['prod-s','prod-m','prod-l','prod-xl'].forEach(id=>document.getElementById(id).value=0);
+  document.getElementById('prod-price').value='';
+  document.getElementById('prod-cat').value='Top';
+  document.getElementById('prod-img-data').value='';
+  document.getElementById('prod-img-preview').style.display='none';
+  document.getElementById('prod-img-placeholder').style.display='block';
+  updateProdTotal();
+  document.getElementById('product-modal').classList.add('open');
+}
+function editProduct(id){
+  const p=getProducts().find(x=>x.id===id);
+  if(!p)return;
+  editingProductId=id;
+  document.getElementById('modal-title').textContent='Edit Product';
+  document.getElementById('save-product-btn').textContent='Save Changes';
+  document.getElementById('prod-name').value=p.name;
+  document.getElementById('prod-cat').value=p.cat;
+  document.getElementById('prod-price').value=p.price;
+  document.getElementById('prod-desc').value=p.desc||'';
+  document.getElementById('prod-s').value=p.s;
+  document.getElementById('prod-m').value=p.m;
+  document.getElementById('prod-l').value=p.l;
+  document.getElementById('prod-xl').value=p.xl;
+  if(p.img){
+    document.getElementById('prod-img-preview').src=p.img;
+    document.getElementById('prod-img-preview').style.display='block';
+    document.getElementById('prod-img-placeholder').style.display='none';
+  }else{
+    document.getElementById('prod-img-preview').style.display='none';
+    document.getElementById('prod-img-placeholder').style.display='block';
+  }
+  document.getElementById('prod-img-data').value=p.img||'';
+  updateProdTotal();
+  document.getElementById('product-modal').classList.add('open');
+}
+function saveProduct(){
+  const name=document.getElementById('prod-name').value.trim();
+  if(!name){alert('Product name is required.');return;}
+  const prods=getProducts();
+  const prod={
+    id:editingProductId||'p'+Date.now(),
+    name,
+    cat:document.getElementById('prod-cat').value,
+    price:parseInt(document.getElementById('prod-price').value)||0,
+    desc:document.getElementById('prod-desc').value,
+    s:parseInt(document.getElementById('prod-s').value)||0,
+    m:parseInt(document.getElementById('prod-m').value)||0,
+    l:parseInt(document.getElementById('prod-l').value)||0,
+    xl:parseInt(document.getElementById('prod-xl').value)||0,
+    img:document.getElementById('prod-img-data').value||''
+  };
+  if(editingProductId){
+    const idx=prods.findIndex(p=>p.id===editingProductId);
+    if(idx>-1) prods[idx]=prod;
+  }else{prods.unshift(prod);}
+  saveProducts(prods);
+  closeModal('product-modal');
+  renderProducts();
+}
+function deleteProduct(id){
+  if(!confirm('Delete this product?'))return;
+  const prods=getProducts().filter(p=>p.id!==id);
+  saveProducts(prods);
+  renderProducts();
+}
+function updateProdTotal(){
+  const s=parseInt(document.getElementById('prod-s').value)||0;
+  const m=parseInt(document.getElementById('prod-m').value)||0;
+  const l=parseInt(document.getElementById('prod-l').value)||0;
+  const xl=parseInt(document.getElementById('prod-xl').value)||0;
+  document.getElementById('prod-total').value=s+m+l+xl;
+}
+['prod-s','prod-m','prod-l','prod-xl'].forEach(id=>{
+  document.addEventListener('DOMContentLoaded',()=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',updateProdTotal);
+  });
+});
+function previewProdImg(input){
+  const file=input.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    document.getElementById('prod-img-preview').src=e.target.result;
+    document.getElementById('prod-img-preview').style.display='block';
+    document.getElementById('prod-img-placeholder').style.display='none';
+    document.getElementById('prod-img-data').value=e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ===== MESSAGES =====
+let activeMsgId=null;
+function renderMsgList(){
+  const msgs=getMessages();
+  const search=document.getElementById('msg-search').value.toLowerCase();
+  const statusF=document.getElementById('msg-status-filter').value;
+  let filtered=msgs.filter(m=>{
+    return (!search||m.name.toLowerCase().includes(search)||m.lastMsg.toLowerCase().includes(search))
+      && (!statusF||m.status===statusF);
+  });
+  document.getElementById('msg-list-items').innerHTML=filtered.map(m=>`
+    <div class="msg-item${activeMsgId===m.id?' active':''}" onclick="openMsg('${m.id}')">
+      <div class="msg-item-header">
+        <span class="msg-item-name">${m.name}</span>
+        <span class="msg-item-time">${fmtTime(m.time)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:2px">
+        <span class="msg-item-preview">${m.lastMsg}</span>
+        ${m.unread?`<span class="msg-unread">${m.unread}</span>`:''}
+      </div>
+      <div style="margin-top:4px"><span class="status ${statusClass(m.status)}" style="font-size:10px">${m.status}</span></div>
+    </div>`).join('');
+  updateMsgCounts();
+}
+function updateMsgCounts(){
+  const msgs=getMessages();
+  const open=msgs.filter(m=>m.status==='Open'||m.status==='New').length;
+  const res=msgs.filter(m=>m.status==='Resolved').length;
+  const unread=msgs.reduce((s,m)=>s+m.unread,0);
+  document.getElementById('msg-open-count').textContent=open;
+  document.getElementById('msg-res-count').textContent=res;
+  document.getElementById('msg-badge').textContent=unread||'';
+  document.getElementById('msg-badge').style.display=unread?'':'none';
+}
+function openMsg(id){
+  activeMsgId=id;
+  const msgs=getMessages();
+  const m=msgs.find(x=>x.id===id);
+  if(!m)return;
+  m.unread=0;
+  saveMessages(msgs);
+  document.getElementById('msg-empty').style.display='none';
+  const av=document.getElementById('msg-active-view');
+  av.style.display='flex';
+  av.style.flexDirection='column';
+  av.style.height='100%';
+  document.getElementById('active-avatar').textContent=m.name[0];
+  document.getElementById('active-name').textContent=m.name;
+  document.getElementById('active-sub').textContent=`${m.email} · ${m.orders||0} orders · Rp ${(m.spent||0).toLocaleString('id-ID')}`;
+  document.getElementById('active-status').value=m.status;
+  renderChat(m);
+  renderMsgList();
+  updateMsgCounts();
+}
+function renderChat(m){
+  const area=document.getElementById('msg-chat-area');
+  const custName=m.name||'Customer';
+  const convo=Array.isArray(m.convo)?m.convo:[];
+  if(convo.length===0){
+    area.innerHTML='<div style="text-align:center;color:var(--text-3);font-size:12px;padding:20px">No messages yet.</div>';
+    return;
+  }
+  area.innerHTML=convo.map(c=>{
+    const cls=c.from==='staff'?'staff':c.type==='note'?'note':'customer';
+    const sender=c.from==='staff'?'You':custName;
+    return `<div>
+      <div class="msg-bubble ${cls}">${c.text||''}${c.type==='note'?' <span style="font-size:10px;opacity:.7">— Internal note</span>':''}</div>
+      <div class="msg-bubble-meta" style="${cls==='staff'?'text-align:right':''}">
+        ${sender} · ${fmtTime(c.time||new Date().toISOString())}
+      </div>
+    </div>`;
+  }).join('');
+  area.scrollTop=area.scrollHeight;
+}
+function sendReply(){
+  const text=document.getElementById('msg-reply-input').value.trim();
+  if(!text||!activeMsgId)return;
+  const msgs=getMessages();
+  const m=msgs.find(x=>x.id===activeMsgId);
+  if(!m)return;
+  m.convo.push({from:'staff',text,time:new Date().toISOString(),type:'msg'});
+  m.lastMsg=text;m.time=new Date().toISOString();
+  if(m.status==='New') m.status='Open';
+  saveMessages(msgs);
+  document.getElementById('msg-reply-input').value='';
+  renderChat(m);renderMsgList();
+}
+function addNote(){
+  const text=document.getElementById('msg-reply-input').value.trim();
+  if(!text||!activeMsgId)return;
+  const msgs=getMessages();
+  const m=msgs.find(x=>x.id===activeMsgId);
+  if(!m)return;
+  m.convo.push({from:'staff',text,time:new Date().toISOString(),type:'note'});
+  saveMessages(msgs);
+  document.getElementById('msg-reply-input').value='';
+  renderChat(m);
+}
+function markResolved(){
+  if(!activeMsgId)return;
+  const msgs=getMessages();
+  const m=msgs.find(x=>x.id===activeMsgId);
+  if(m){m.status='Resolved';saveMessages(msgs);renderMsgList();}
+  document.getElementById('active-status').value='Resolved';
+}
+function updateMsgStatus(){
+  if(!activeMsgId)return;
+  const msgs=getMessages();
+  const m=msgs.find(x=>x.id===activeMsgId);
+  if(m){m.status=document.getElementById('active-status').value;saveMessages(msgs);renderMsgList();}
+}
+const QR_TEXTS={
+  shipping:'Thank you for your order! Your package will be shipped within 1-2 business days via JNE Express. You will receive a tracking number once your order is dispatched.',
+  return:'Our return policy allows exchanges within 7 days of delivery. Items must be unworn, unwashed, and in original packaging. Please contact us to initiate a return.',
+  size:'Here is our size guide:\n- S: Bust 80-84cm, Waist 62-66cm\n- M: Bust 85-89cm, Waist 67-71cm\n- L: Bust 90-94cm, Waist 72-76cm\n- XL: Bust 95-100cm, Waist 77-82cm\nWe recommend sizing up if you are between sizes.',
+  payment:'We accept the following payment methods: Bank Transfer (BCA, Mandiri, BRI), GoPay, OVO, QRIS, ShopeePay, and Credit/Debit Card via Midtrans.'
+};
+function insertQR(key){document.getElementById('msg-reply-input').value=QR_TEXTS[key];}
+
+// ===== ANALYTICS =====
+function showAnalyticsTab(tab,el){
+  ['business','customer','marketing','ai'].forEach(t=>{
+    const el2=document.getElementById('atab-'+t);
+    if(el2) el2.style.display=t===tab?'block':'none';
+  });
+  document.querySelectorAll('.analytics-tabs .tab').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  if(tab==='business') renderAnalyticsBusiness();
+  if(tab==='customer') renderAnalyticsCustomer();
+  if(tab==='marketing') renderAnalyticsMarketing();
+  if(tab==='ai') renderAnalyticsAI();
+}
+function renderAnalyticsBusiness(){
+  if(chartsInit.abiz)return; chartsInit.abiz=true;
+  new Chart(document.getElementById('a-revChart'),{type:'bar',data:{
+    labels:MONTHS.slice(0,6),
+    datasets:[{label:'Revenue',data:[18200000,22400000,19800000,24600000,21900000,28300000],backgroundColor:'#1F2A44',borderRadius:4}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:v=>'Rp '+(v/1000000).toFixed(0)+'M'},grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+  new Chart(document.getElementById('a-ordersChart'),{type:'line',data:{
+    labels:MONTHS.slice(0,6),
+    datasets:[{label:'Orders',data:[142,168,155,194,179,218],borderColor:'#3B82F6',backgroundColor:'rgba(59,130,246,.08)',fill:true,tension:.4,pointRadius:3}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+  new Chart(document.getElementById('a-topProductsChart'),{type:'bar',data:{
+    labels:['Lois Top','Elise Shirt','Audrey Top','Clara Blouse','Margaux Dress'],
+    datasets:[{label:'Revenue',data:[32400000,28900000,24100000,19800000,17200000],backgroundColor:'#1F2A44',borderRadius:4}]
+  },options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:v=>'Rp '+(v/1000000).toFixed(0)+'M'},grid:{color:'#F3F4F6'}},y:{grid:{display:false}}}}});
+  new Chart(document.getElementById('a-sizesChart'),{type:'doughnut',data:{
+    labels:['S','M','L','XL'],
+    datasets:[{data:[22,38,28,12],backgroundColor:['#1F2A44','#3B82F6','#10B981','#8B5CF6'],borderWidth:2}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11}}}}}});
+}
+function renderAnalyticsCustomer(){
+  if(chartsInit.acust)return; chartsInit.acust=true;
+  new Chart(document.getElementById('a-custChart'),{type:'line',data:{
+    labels:MONTHS.slice(0,6),
+    datasets:[
+      {label:'New',data:[84,102,91,118,108,124],borderColor:'#10B981',backgroundColor:'rgba(16,185,129,.08)',fill:true,tension:.4,pointRadius:3},
+      {label:'Returning',data:[42,58,49,71,63,80],borderColor:'#3B82F6',tension:.4,pointRadius:3}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+  const topC=[
+    {name:'Siti Rahma',orders:12,spent:2340000,last:'2025-06-10'},
+    {name:'Dewi Kusuma',orders:10,spent:1980000,last:'2025-06-14'},
+    {name:'Rizki Amalia',orders:9,spent:1750000,last:'2025-06-08'},
+    {name:'Putri Lestari',orders:8,spent:1560000,last:'2025-06-12'},
+    {name:'Nadia Hasan',orders:7,spent:1380000,last:'2025-06-15'},
+    {name:'Ayu Permata',orders:6,spent:1240000,last:'2025-06-11'},
+  ];
+  document.getElementById('top-customers-tbody').innerHTML=topC.map(c=>`
+    <tr><td>${c.name}</td><td>${c.orders}</td><td>Rp ${c.spent.toLocaleString('id-ID')}</td><td>${c.last}</td></tr>`).join('');
+}
+function renderAnalyticsMarketing(){
+  if(chartsInit.amkt)return; chartsInit.amkt=true;
+  new Chart(document.getElementById('a-trafficSourceChart'),{type:'doughnut',data:{
+    labels:['Direct','Instagram','TikTok','Google Search','Affiliate'],
+    datasets:[{data:[18,36,25,15,6],backgroundColor:['#1F2A44','#E1306C','#010101','#4285F4','#F59E0B'],borderWidth:2}]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11}}}}}});
+  new Chart(document.getElementById('a-channelChart'),{type:'line',data:{
+    labels:MONTHS.slice(0,6),
+    datasets:[
+      {label:'Instagram',data:[3200,4800,5100,6800,8400,14200],borderColor:'#E1306C',tension:.4,pointRadius:3},
+      {label:'TikTok',data:[1200,2400,3100,4900,6800,9840],borderColor:'#010101',tension:.4,pointRadius:3},
+      {label:'Direct',data:[2800,3100,2900,3400,3800,4100],borderColor:'#1F2A44',tension:.4,pointRadius:3}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{grid:{color:'#F3F4F6'}},x:{grid:{display:false}}}}});
+  document.getElementById('campaign-tbody').innerHTML=[
+    {name:'Flaneur Spring Collection',ch:'Instagram',vis:8200,conv:'4.1%',rev:'Rp 14.2M',status:'Active'},
+    {name:'Lois Top TikTok Challenge',ch:'TikTok',vis:6400,conv:'3.8%',rev:'Rp 9.8M',status:'Active'},
+    {name:'Google Shopping Ads',ch:'Google',vis:4100,conv:'2.9%',rev:'Rp 6.1M',status:'Active'},
+    {name:'Affiliate Program Q2',ch:'Affiliate',vis:2400,conv:'5.2%',rev:'Rp 4.8M',status:'Active'},
+    {name:'New Year Flash Sale',ch:'Instagram',vis:12800,conv:'6.4%',rev:'Rp 22.4M',status:'Ended'},
+  ].map(c=>`<tr><td>${c.name}</td><td>${c.ch}</td><td>${c.vis.toLocaleString()}</td><td>${c.conv}</td><td>${c.rev}</td>
+    <td><span class="status ${c.status==='Active'?'status-instock':'status-resolved'}">${c.status}</span></td></tr>`).join('');
+}
+function renderAnalyticsAI(){
+  if(chartsInit.ai)return; chartsInit.ai=true;
+  const hist=[142,168,155,194,179,218];
+  const pred=[228,242,256,271,288,305];
+  new Chart(document.getElementById('a-forecastChart'),{type:'line',data:{
+    labels:[...MONTHS.slice(0,6).map(m=>m+' (Actual)'),...MONTHS.slice(6,12).map(m=>m+' (Forecast)')],
+    datasets:[
+      {label:'Historical',data:[...hist,...Array(6).fill(null)],borderColor:'#1F2A44',backgroundColor:'rgba(31,42,68,.06)',fill:true,tension:.4,pointRadius:3},
+      {label:'Forecast',data:[...Array(5).fill(null),hist[5],...pred],borderColor:'#8B5CF6',backgroundColor:'rgba(139,92,246,.06)',fill:true,tension:.4,pointRadius:3,borderDash:[5,5]}
+    ]
+  },options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{grid:{color:'#F3F4F6'}},x:{grid:{display:false},ticks:{maxRotation:30,font:{size:10}}}}}});
+  document.getElementById('demand-forecast-tbody').innerHTML=[
+    {p:'Lois Top',cur:218,pred:258,g:'+18.3%'},
+    {p:'Elise Shirt',cur:186,pred:204,g:'+9.7%'},
+    {p:'Clara Blouse',cur:174,pred:193,g:'+10.9%'},
+    {p:'Audrey Top',cur:162,pred:198,g:'+22.2%'},
+    {p:'Margaux Dress',cur:98,pred:112,g:'+14.3%'},
+    {p:'Vivienne Outerwear',cur:64,pred:59,g:'-7.8%'},
+  ].map(r=>`<tr><td>${r.p}</td><td>${r.cur}</td><td>${r.pred}</td>
+    <td><span class="badge ${r.g.startsWith('+')?'badge-green':'badge-red'}">${r.g}</span></td></tr>`).join('');
+  document.getElementById('inv-risk-tbody').innerHTML=[
+    {p:'Audrey Top',stock:44,demand:198,risk:'high'},
+    {p:'Clara Blouse',stock:44,demand:193,risk:'high'},
+    {p:'Vivienne Outerwear (XL)',stock:3,demand:20,risk:'high'},
+    {p:'Lois Top',stock:44,demand:258,risk:'medium'},
+    {p:'Elise Shirt',stock:50,demand:204,risk:'medium'},
+    {p:'Margaux Dress',stock:35,demand:112,risk:'low'},
+  ].map(r=>`<tr><td>${r.p}</td><td>${r.stock}</td><td>${r.demand}</td>
+    <td><span class="risk-${r.risk}">${r.risk.charAt(0).toUpperCase()+r.risk.slice(1)}</span></td></tr>`).join('');
+  document.getElementById('ai-recs').innerHTML=[
+    {color:'var(--red)',icon:'⚠',text:'Restock Audrey Top immediately — predicted demand 198 units, current stock 44',sub:'High Risk'},
+    {color:'var(--red)',icon:'⚠',text:'Vivienne Outerwear XL has only 3 units remaining, demand predicted at 20',sub:'High Risk'},
+    {color:'var(--orange)',icon:'↑',text:'Increase Lois Top inventory by 40+ units — 18.3% demand growth forecasted',sub:'Action Required'},
+    {color:'var(--orange)',icon:'↑',text:'Size M demand expected to increase by 22% across all product lines',sub:'Order Recommendation'},
+    {color:'var(--blue)',icon:'✦',text:'Clara Blouse trending on TikTok — consider boosting inventory 10-15%',sub:'Marketing Signal'},
+    {color:'var(--green)',icon:'✓',text:'Margaux Dress stock levels are healthy for the next 45 days',sub:'On Track'},
+  ].map(r=>`
+    <div style="display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="width:24px;height:24px;background:${r.color}20;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:${r.color};flex-shrink:0">${r.icon}</div>
+      <div><div style="font-size:12.5px">${r.text}</div><div style="font-size:11px;color:${r.color};font-weight:600;margin-top:2px">${r.sub}</div></div>
+    </div>`).join('');
+}
+
+// ===== SETTINGS =====
+function toggleDark(){
+  document.body.classList.toggle('dark');
+  document.getElementById('dark-toggle').classList.toggle('on');
+  localStorage.setItem('fl_dark',document.body.classList.contains('dark')?'1':'');
+}
+function saveProfile(){
+  const name=document.getElementById('s-name').value;
+  document.getElementById('sidebar-name').textContent=name;
+  document.getElementById('sidebar-avatar').textContent=name[0]||'A';
+  alert('Profile saved.');
+}
+function saveCompany(){alert('Company information saved.');}
+function uploadLogo(input){
+  const file=input.files[0];if(!file)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    localStorage.setItem('fl_logo',e.target.result);
+    document.getElementById('logo-preview').src=e.target.result;
+    document.getElementById('logo-preview').style.display='block';
+    document.getElementById('logo-placeholder').style.display='none';
+  };
+  r.readAsDataURL(file);
+}
+
+// ===== UTILS =====
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function fmtTime(iso){
+  const d=new Date(iso),now=new Date();
+  const diff=(now-d)/1000;
+  if(diff<3600) return Math.floor(diff/60)+'m ago';
+  if(diff<86400) return Math.floor(diff/3600)+'h ago';
+  return d.toLocaleDateString('en-ID',{month:'short',day:'numeric'});
+}
+
+// ===== BOOT =====
+window.addEventListener('DOMContentLoaded',()=>{
+  ['prod-s','prod-m','prod-l','prod-xl'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.addEventListener('input',updateProdTotal);
+  });
+  // Clear stale data from previous versions
+  if(localStorage.getItem('fl_data_v')!=='2'){
+    localStorage.removeItem('fl_messages');
+    localStorage.removeItem('fl_orders');
+    localStorage.setItem('fl_data_v','2');
+  }
+  if(localStorage.getItem('fl_dark')) toggleDark();
+  if(localStorage.getItem('fl_logo')){
+    const logo=localStorage.getItem('fl_logo');
+    document.getElementById('logo-preview').src=logo;
+    document.getElementById('logo-preview').style.display='block';
+    document.getElementById('logo-placeholder').style.display='none';
+  }
+  const session=localStorage.getItem('fl_session');
+  if(session){
+    const s=JSON.parse(session);
+    document.getElementById('sidebar-name').textContent=s.name||'Admin';
+    document.getElementById('sidebar-avatar').textContent=(s.name||'A')[0];
+    showApp();
+  }
+  document.getElementById('login-pw').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  document.getElementById('login-email').addEventListener('keydown',e=>{if(e.key==='Enter')doLogin();});
+  // close modals on background click
+  document.querySelectorAll('.modal-bg').forEach(bg=>{
+    bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');});
+  });
+});
+</script>
+</body>
+</html>
